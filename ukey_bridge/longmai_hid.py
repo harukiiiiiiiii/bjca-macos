@@ -1,7 +1,7 @@
 """
 Longmai GM3000 HID support.
 
-Supported BJCA USB Keys in this family identify as:
+Supported UKeys in this family identify as:
   - USB Product: Longmai-GM3000
   - Vendor ID:  0x055c
   - Product ID: 0xe618

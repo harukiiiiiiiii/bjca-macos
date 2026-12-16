@@ -13,8 +13,8 @@
 import sys
 import traceback
 
-from bjca_service import haitai_hid
-from bjca_service.haitai_hid import HaitaiHID
+from ukey_bridge import haitai_hid
+from ukey_bridge.haitai_hid import HaitaiHID
 
 
 def step(title):
@@ -67,7 +67,7 @@ def main() -> int:
 
     step("SM2 签名 (E0 03 7F 30)")
     import hashlib
-    msg = b"bjca-macos-smoke-test"
+    msg = b"ukey-jsonrpc-macos-smoke-test"
     digest = hashlib.sha256(msg).digest()   # 32 字节，仅用于验证通道；业务用 SM3
     sig = dev.sm2_sign(digest)
     print("  签名:", sig.hex())

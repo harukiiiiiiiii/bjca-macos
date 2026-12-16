@@ -18,9 +18,16 @@ from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.hazmat.primitives.serialization import Encoding
 from asn1crypto import cms
 
-from bjca_service.api_handlers import APIHandler, _REQUEST_TOKEN, _REQUEST_CONNECTION
-from bjca_service.config import ServiceConfig, get_config, set_config
-from bjca_service.server import create_app
+from ukey_bridge.api_handlers import APIHandler, _REQUEST_TOKEN, _REQUEST_CONNECTION
+from ukey_bridge.config import ServiceConfig, get_config, set_config
+from ukey_bridge import security as _security
+_security.ALLOWED_ORIGIN_HOSTS = frozenset({
+    "portal-a.example.cn", "www.portal-a.example.cn",
+    "portal-b.example.cn", "www.portal-b.example.cn",
+})
+_security.ALLOWED_ORIGIN_SUFFIXES = (".corp.example.cn", ".portal-b.example.cn")
+
+from ukey_bridge.server import create_app
 
 
 def _generate_test_ec_certificate():
@@ -94,16 +101,16 @@ class TestSOFSessionsAndIsolation(AioHTTPTestCase):
         self.fake_dev = FakeDeviceManager(self.fake_gm)
 
         # Patch ALL hardware factories before handler instantiation
-        import bjca_service.api_handlers as api_mod
+        import ukey_bridge.api_handlers as api_mod
         self.orig_handler = api_mod._handler
         api_mod._handler = None
 
         self.fake_cert_mgr = MagicMock()
         self.fake_bridge = MagicMock()
 
-        self.patch_dev = patch("bjca_service.api_handlers.get_device_manager", return_value=self.fake_dev)
-        self.patch_cert = patch("bjca_service.api_handlers.get_cert_manager", return_value=self.fake_cert_mgr)
-        self.patch_bridge = patch("bjca_service.api_handlers.get_bridge", return_value=self.fake_bridge)
+        self.patch_dev = patch("ukey_bridge.api_handlers.get_device_manager", return_value=self.fake_dev)
+        self.patch_cert = patch("ukey_bridge.api_handlers.get_cert_manager", return_value=self.fake_cert_mgr)
+        self.patch_bridge = patch("ukey_bridge.api_handlers.get_bridge", return_value=self.fake_bridge)
         self.patch_dev.start()
         self.patch_cert.start()
         self.patch_bridge.start()
@@ -118,7 +125,7 @@ class TestSOFSessionsAndIsolation(AioHTTPTestCase):
         self.patch_bridge.stop()
         self.patch_cert.stop()
         self.patch_dev.stop()
-        import bjca_service.api_handlers as api_mod
+        import ukey_bridge.api_handlers as api_mod
         api_mod._handler = self.orig_handler
         set_config(self.orig_config)
         await super().tearDownAsync()
@@ -134,7 +141,7 @@ class TestSOFSessionsAndIsolation(AioHTTPTestCase):
         - Old token after disconnect invalid
         - Own WS IsLogin works without token; requires own returned token on HTTP
         """
-        headers = {"Origin": "https://jspec.com.cn"}
+        headers = {"Origin": "https://portal-a.example.cn"}
         ws_a = await self.client.ws_connect("/xtxapp", protocols=("cryptokit-kdets-protocol",), headers=headers)
         ws_b = await self.client.ws_connect("/xtxapp", protocols=("cryptokit-kdets-protocol",), headers=headers)
 
@@ -212,7 +219,7 @@ class TestSOFSessionsAndIsolation(AioHTTPTestCase):
             self.assertEqual(resp_bogus.get("retVal"), "")
 
             # 4. Valid sign on WS A with token_a
-            test_content = "Hello BJCA SM2 CMS Signature"
+            test_content = "Hello UKey SM2 CMS Signature"
             await ws_a.send_json({
                 "call_cmd_id": "a_sign_msg",
                 "xtx_func_name": "SOF_SignMessage",
@@ -500,7 +507,7 @@ class TestSOFSessionsAndIsolation(AioHTTPTestCase):
 
     async def test_websocket_malformed_json_and_error_recovery(self):
         """Collapse duplicate WS JSONDecodeError branch, -32700 response, socket continues."""
-        headers = {"Origin": "https://jspec.com.cn"}
+        headers = {"Origin": "https://portal-a.example.cn"}
         ws = await self.client.ws_connect("/xtxapp", protocols=("cryptokit-kdets-protocol",), headers=headers)
         try:
             # 1. Send malformed JSON
@@ -560,7 +567,7 @@ class TestSOFSessionsAndIsolation(AioHTTPTestCase):
         test_gm = TestGM()
         test_dev = FakeDeviceManager(test_gm)
 
-        with patch("bjca_service.api_handlers.get_device_manager", return_value=test_dev):
+        with patch("ukey_bridge.api_handlers.get_device_manager", return_value=test_dev):
             handler = APIHandler()
         digest_patcher = patch.object(handler, "_sm2_message_digest", return_value=b"\x01" * 32)
         digest_patcher.start()
@@ -644,7 +651,7 @@ class TestSOFSessionsAndIsolation(AioHTTPTestCase):
         # Unrelated new B at capacity fails without touching A, before any PIN call!
         # -------------------------------------------------------------
         handler._clear_all_sessions()
-        with patch("bjca_service.api_handlers._MAX_SESSIONS", 1):
+        with patch("ukey_bridge.api_handlers._MAX_SESSIONS", 1):
             # A logs in -> capacity reached (1/1)
             res_a_cap = await handler.handle_request(
                 {"jsonrpc": "2.0", "method": "SOF_LoginEx", "params": ["certA", "fake-good", 0], "id": 9},
@@ -757,7 +764,7 @@ class TestSOFSessionsAndIsolation(AioHTTPTestCase):
         mock_gm = MockGM()
         mock_dev = FakeDeviceManager(mock_gm)
 
-        with patch("bjca_service.api_handlers.get_device_manager", return_value=mock_dev):
+        with patch("ukey_bridge.api_handlers.get_device_manager", return_value=mock_dev):
             handler = APIHandler()
         digest_patcher = patch.object(handler, "_sm2_message_digest", return_value=b"\x01" * 32)
         digest_patcher.start()

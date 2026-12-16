@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Diagnose macOS smart-card / PKCS#11 support for BJCA USB Keys.
+Diagnose macOS smart-card / PKCS#11 support for UKeys.
 
 This checks four layers:
   1. USB/HID device visibility
@@ -10,7 +10,7 @@ This checks four layers:
 
 Usage:
   python3 diagnose_pkcs11.py
-  BJCA_PKCS11_MODULE=/path/to/vendor-pkcs11.dylib python3 diagnose_pkcs11.py
+  相关厂商_PKCS11_MODULE=/path/to/vendor-pkcs11.dylib python3 diagnose_pkcs11.py
 """
 
 from __future__ import annotations
@@ -27,8 +27,8 @@ DEFAULT_MODULES = [
     "/opt/homebrew/lib/pkcs11/opensc-pkcs11.so",
     "/usr/local/lib/opensc-pkcs11.so",
     "/Library/OpenSC/lib/opensc-pkcs11.so",
-    "/Library/BJCA/lib/libbjcapkcs11.dylib",
-    "/Library/BJCA/lib/libeTPKCS11.dylib",
+    "/Library/UKey-Bridge/lib/lib相关厂商pkcs11.dylib",
+    "/Library/UKey-Bridge/lib/libeTPKCS11.dylib",
     "/usr/local/lib/libeTPKCS11.dylib",
     "/opt/homebrew/lib/libeTPKCS11.dylib",
     "/usr/local/lib/libwdpkcs11.dylib",
@@ -66,7 +66,7 @@ def run(cmd: list[str], timeout: int = 20) -> tuple[int, str]:
 
 
 def find_modules() -> list[str]:
-    env_module = os.environ.get("BJCA_PKCS11_MODULE")
+    env_module = os.environ.get("相关厂商_PKCS11_MODULE")
     candidates = [env_module] if env_module else []
     candidates.extend(DEFAULT_MODULES)
     seen = set()
@@ -108,12 +108,12 @@ def main() -> int:
     section("3. USB CCID / SmartCard devices")
     run(["system_profiler", "SPSmartCardsDataType"], timeout=30)
     print("\nUSB CCID quick scan:")
-    run(["bash", "-lc", "system_profiler SPUSBDataType | grep -Ei -A8 'ccid|smart|token|usb key|epass|watchdata|haitai|bjca|gm3000' || true"], timeout=30)
+    run(["bash", "-lc", "system_profiler SPUSBDataType | grep -Ei -A8 'ccid|smart|token|usb key|epass|watchdata|haitai|相关厂商|gm3000' || true"], timeout=30)
 
     section("4. PKCS#11 module candidates")
     modules = find_modules()
     if not modules:
-        print("No PKCS#11 module found. Install OpenSC or provide BJCA_PKCS11_MODULE.")
+        print("No PKCS#11 module found. Install OpenSC or provide 相关厂商_PKCS11_MODULE.")
         return 2
     for m in modules:
         print(m)

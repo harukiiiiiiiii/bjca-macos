@@ -281,7 +281,7 @@ class DeviceManager:
             logger.info("GM3000 init: label=%s serial=%s", info.label, info.serial)
 
             self._gm3000.enum_application()
-            self._gm3000.open_application("BJCA-Application")
+            self._gm3000.open_application("UKey-Application")
             conts = self._gm3000.enum_container()
             logger.info("GM3000 containers: %s", conts)
             self._gm3000.open_container("personalCert00")

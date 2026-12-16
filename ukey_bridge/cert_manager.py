@@ -358,8 +358,8 @@ class CertificateManager:
     def _load_trust_store(self) -> None:
         """Load the trust certificate store (like trust.pem in Windows)."""
         trust_paths = [
-            "/Library/BJCA/trust.pem",
-            os.path.expanduser("~/.bjca/trust.pem"),
+            "/Library/UKey-Bridge/trust.pem",
+            os.path.expanduser("~/.ukey-bridge/trust.pem"),
             "./Program/trust.pem",
         ]
 

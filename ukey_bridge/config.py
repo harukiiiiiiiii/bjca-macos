@@ -1,5 +1,5 @@
 """
-Configuration management for BJCA macOS service.
+Configuration management for UKey macOS service.
 
 Mirrors the structure of client_setup.ini from the Windows version.
 Handles:
@@ -39,8 +39,8 @@ class ServiceConfig:
 
     # --- Update configuration (mirrors [update] section) ---
     install_online_update: bool = True
-    update_server_url_1: str = "http://update.bjca.org.cn/service/update2"
-    update_server_url_3: str = "http://update.bjca.org.cn/service/update2"
+    update_server_url_1: str = "http://update.vendor.example/service/update2"
+    update_server_url_3: str = "http://update.vendor.example/service/update2"
 
     # --- Driver/device type (mirrors [driver] section) ---
     driver_types: List[str] = field(
@@ -49,12 +49,12 @@ class ServiceConfig:
 
     # --- CSS configuration ---
     use_css: bool = False
-    css_config_path: str = "/Library/BJCA/data/aideinternet.ini"
+    css_config_path: str = "/Library/UKey-Bridge/data/aideinternet.ini"
 
     # --- Certificate paths ---
-    bjca_root: str = "/Library/BJCA"
+    ukey_root: str = "/Library/UKey-Bridge"
     log_path: str = ""  # auto-detect
-    cert_data_path: str = "/Library/BJCA/data"
+    cert_data_path: str = "/Library/UKey-Bridge/data"
     pkcs11_module_paths: List[str] = field(default_factory=list)
 
     # --- Service configuration ---
@@ -65,9 +65,9 @@ class ServiceConfig:
     # --- WLAN/business configuration ---
     wlan_type: int = 2  # 1=enterprise, 2=gov
     update_address: str = (
-        "https://userweb.bjca.org.cn/bossuserweb/onlineupdate.aspx"
+        "https://userweb.vendor.example/bossuserweb/onlineupdate.aspx"
     )
-    help_address: str = "http://help.bjca.org.cn"
+    help_address: str = "http://help.vendor.example"
 
     # --- Certificate expiry ---
     cert_expiry_warning_days: int = 60
@@ -105,7 +105,7 @@ class ServiceConfig:
             config.use_css = parser.getint("UseCSS", "cssconfig", fallback=0) == 1
             config.css_config_path = parser.get(
                 "UseCSS", "filename",
-                fallback="/Library/BJCA/data/aideinternet.ini"
+                fallback="/Library/UKey-Bridge/data/aideinternet.ini"
             )
 
         # [WLAN]
@@ -156,8 +156,8 @@ def get_config() -> ServiceConfig:
         # Try common config locations
         for path in [
             "./client_setup.ini",
-            "/Library/BJCA/client_setup.ini",
-            os.path.expanduser("~/.bjca/client_setup.ini"),
+            "/Library/UKey-Bridge/client_setup.ini",
+            os.path.expanduser("~/.ukey-bridge/client_setup.ini"),
         ]:
             if os.path.exists(path):
                 _default_config = ServiceConfig.from_file(path)

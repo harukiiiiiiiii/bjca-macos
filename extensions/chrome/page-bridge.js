@@ -1,8 +1,8 @@
 (function () {
   'use strict';
 
-  if (window.__bjcaWebSocketBridgeInstalled) return;
-  window.__bjcaWebSocketBridgeInstalled = true;
+  if (window.__ukeyWebSocketBridgeInstalled) return;
+  window.__ukeyWebSocketBridgeInstalled = true;
 
   const TARGET_URL = 'wss://127.0.0.1:21061/xtxapp';
   const REDIRECT_REGEX = /^wss?:\/\/127\.0\.0\.1:(?:undefined|21061)(?:\/(?:xtxapp\/?)?)?$/i;

@@ -1,8 +1,8 @@
 #!/bin/bash
 # ============================================================================
-# BJCA Certificate Environment — macOS Installation Script
+# UKey JSON-RPC Bridge — macOS Installation Script
 # ============================================================================
-# This script installs the macOS-native BJCA certificate environment,
+# This script installs the macOS-native UKey JSON-RPC bridge,
 # providing a native macOS local certificate service.
 # ============================================================================
 
@@ -13,12 +13,12 @@ GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
 NC='\033[0m' # No Color
 
-INSTALL_DIR="${INSTALL_DIR:-/Library/BJCA}"
-SERVICE_NAME="com.bjca.certservice"
+INSTALL_DIR="${INSTALL_DIR:-/Library/UKey-Bridge}"
+SERVICE_NAME="io.github.ukey.jsonrpc-bridge"
 PLIST_PATH="$HOME/Library/LaunchAgents/${SERVICE_NAME}.plist"
 
 echo "================================================"
-echo " BJCA Certificate Environment — macOS Installer"
+echo " UKey JSON-RPC Bridge — macOS Installer"
 echo " v1.0.0"
 echo "================================================"
 echo ""
@@ -61,7 +61,7 @@ echo -e "${GREEN}  OK${NC}"
 echo ""
 echo -e "${YELLOW}[2/7]${NC} Creating installation directories..."
 
-mkdir -p "$INSTALL_DIR"/{bin,lib,data,log,BJCAlog,BJCAROOT/pawdconf,BJCAROOT/pawdocs}
+mkdir -p "$INSTALL_DIR"/{bin,lib,data,log,VendorLog,VendorRoot/pawdconf,VendorRoot/pawdocs}
 echo "  Install directory: $INSTALL_DIR"
 
 # -------------------------------------------------------------------
@@ -103,25 +103,25 @@ echo ""
 echo -e "${YELLOW}[4/7]${NC} Installing service files..."
 
 # Copy source
-cp -r bjca_service "$INSTALL_DIR/"
+cp -r ukey_bridge "$INSTALL_DIR/"
 cp requirements.txt "$INSTALL_DIR/"
 cp config/client_setup.ini "$INSTALL_DIR/" 2>/dev/null || true
 
 # Create executable wrapper
-cat > "$INSTALL_DIR/bin/bjca-service" << 'WRAPPER'
+cat > "$INSTALL_DIR/bin/ukey-bridge-service" << 'WRAPPER'
 #!/bin/bash
-# BJCA Certificate Environment Service Launcher
-INSTALL_DIR="/Library/BJCA"
+# UKey JSON-RPC Bridge Service Launcher
+INSTALL_DIR="/Library/UKey-Bridge"
 cd "$INSTALL_DIR"
-exec python3 -m bjca_service.server \
-    --host "${BJCA_HOST:-127.0.0.1}" \
-    --port "${BJCA_PORT:-21061}" \
-    --config "${BJCA_CONFIG:-$INSTALL_DIR/client_setup.ini}" \
+exec python3 -m ukey_bridge.server \
+    --host "${UKEY_HOST:-127.0.0.1}" \
+    --port "${UKEY_PORT:-21061}" \
+    --config "${UKEY_CONFIG:-$INSTALL_DIR/client_setup.ini}" \
     "$@"
 WRAPPER
-chmod +x "$INSTALL_DIR/bin/bjca-service"
+chmod +x "$INSTALL_DIR/bin/ukey-bridge-service"
 
-echo "  Service wrapper: $INSTALL_DIR/bin/bjca-service"
+echo "  Service wrapper: $INSTALL_DIR/bin/ukey-bridge-service"
 
 # -------------------------------------------------------------------
 # 5. Set up launchd service
@@ -141,7 +141,7 @@ cat > "$PLIST_PATH" << PLIST
 
     <key>ProgramArguments</key>
     <array>
-        <string>${INSTALL_DIR}/bin/bjca-service</string>
+        <string>${INSTALL_DIR}/bin/ukey-bridge-service</string>
         <string>--host</string>
         <string>127.0.0.1</string>
         <string>--port</string>
@@ -162,11 +162,11 @@ cat > "$PLIST_PATH" << PLIST
 
     <key>EnvironmentVariables</key>
     <dict>
-        <key>BJCA_ROOT</key>
+        <key>UKEY_ROOT</key>
         <string>${INSTALL_DIR}</string>
-        <key>BJCA_HOST</key>
+        <key>UKEY_HOST</key>
         <string>127.0.0.1</string>
-        <key>BJCA_PORT</key>
+        <key>UKEY_PORT</key>
         <string>21061</string>
     </dict>
 </dict>
@@ -187,7 +187,7 @@ launchctl unload "$PLIST_PATH" 2>/dev/null || true
 # Load and start
 launchctl load "$PLIST_PATH" 2>/dev/null || {
     echo -e "  ${YELLOW}(launchd may require a user session — starting in background)${NC}"
-    "$INSTALL_DIR/bin/bjca-service" &
+    "$INSTALL_DIR/bin/ukey-bridge-service" &
     echo "  Started in background (PID $!)"
 }
 

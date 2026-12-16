@@ -9,7 +9,7 @@ build/
 dist/
 
 # Local runtime and logs
-.bjca/
+.ukey-bridge/
 *.log
 
 # Local TLS/private key material

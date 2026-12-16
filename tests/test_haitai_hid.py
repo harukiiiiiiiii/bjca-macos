@@ -2,8 +2,8 @@
 
 import unittest
 
-from bjca_service import haitai_hid
-from bjca_service.haitai_hid import (
+from ukey_bridge import haitai_hid
+from ukey_bridge.haitai_hid import (
     HaitaiHID, build_tx_frame, haitai_pin_block, parse_rx_frame,
 )
 
@@ -182,7 +182,7 @@ class DeviceManagerIntegrationTests(unittest.TestCase):
     """device_manager must route HaiKey through the shared gm3000 accessors."""
 
     def _manager(self, pin="123456", verify=(True, -1)):
-        from bjca_service import device_manager as dm
+        from ukey_bridge import device_manager as dm
 
         mgr = dm.DeviceManager.__new__(dm.DeviceManager)
         mgr._haitai_detect = type("D", (), {"list_devices": lambda self: [{"product": "HaiKey", "serial_number": "TH0003"}],
@@ -209,7 +209,7 @@ class DeviceManagerIntegrationTests(unittest.TestCase):
 
     def test_init_haitai_caches_cert_and_exposes_gm3000_alias(self):
         mgr, calls = self._manager()
-        import bjca_service.device_manager as dm
+        import ukey_bridge.device_manager as dm
         original = dm.HaitaiHID
         dm.HaitaiHID = lambda: mgr._HaitaiHID()
         try:
@@ -224,7 +224,7 @@ class DeviceManagerIntegrationTests(unittest.TestCase):
 
     def test_init_haitai_rejects_wrong_pin(self):
         mgr, calls = self._manager(verify=(False, 9))
-        import bjca_service.device_manager as dm
+        import ukey_bridge.device_manager as dm
         original = dm.HaitaiHID
         dm.HaitaiHID = lambda: mgr._HaitaiHID()
         try:

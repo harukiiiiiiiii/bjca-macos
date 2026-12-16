@@ -1,5 +1,5 @@
 """
-Security helpers for BJCA macOS service.
+Security helpers for UKey macOS service.
 
 Handles:
   - Allowed origin checking (HTTPS domain whitelist and Chromium extension ID)
@@ -13,16 +13,10 @@ from typing import Mapping, Union
 from urllib.parse import unquote, urlsplit
 
 
-ALLOWED_ORIGIN_HOSTS = frozenset({
-    "jspec.com.cn",
-    "www.jspec.com.cn",
-    "zjpx.com.cn",
-    "www.zjpx.com.cn",
-})
-ALLOWED_ORIGIN_SUFFIXES = (
-    ".sgcc.com.cn",
-    ".zjpx.com.cn",
-)
+# Deployers: add the HTTPS origins of the pages that talk to this bridge.
+# Kept neutral in the repository; tests override these at import time.
+ALLOWED_ORIGIN_HOSTS = frozenset()
+ALLOWED_ORIGIN_SUFFIXES = ()
 
 # Chromium extension origin: chrome-extension://<32 a-p chars>
 _EXTENSION_ORIGIN_PATTERN = re.compile(r"^chrome-extension://[a-p]{32}$")

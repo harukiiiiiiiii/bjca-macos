@@ -1,21 +1,21 @@
 /**
- * BJCA Certificate Bridge — Content Script (Isolated World)
+ * UKey JSON-RPC Bridge — Content Script (Isolated World)
  *
- * Checks BJCA local service health from top-level frames and displays
+ * Checks UKey local service health from top-level frames and displays
  * a warning prompt if the local service is unreachable or untrusted.
  */
 
 (function () {
   'use strict';
 
-  if (window.__bjcaHealthPromptInstalled) return;
-  window.__bjcaHealthPromptInstalled = true;
+  if (window.__ukeyHealthPromptInstalled) return;
+  window.__ukeyHealthPromptInstalled = true;
 
   function showHealthWarning(isExtensionUnavailable) {
-    if (document.getElementById('bjca-health-warning')) return;
+    if (document.getElementById('ukey-health-warning')) return;
 
     const banner = document.createElement('div');
-    banner.id = 'bjca-health-warning';
+    banner.id = 'ukey-health-warning';
     banner.setAttribute('role', 'alert');
     banner.style.cssText = [
       'position:fixed',
@@ -41,16 +41,16 @@
     const close = document.createElement('button');
     close.type = 'button';
     close.textContent = '×';
-    close.setAttribute('aria-label', '关闭 BJCA 提示');
+    close.setAttribute('aria-label', '关闭 UKey 提示');
     close.style.cssText = 'position:absolute;top:8px;right:10px;border:0;background:transparent;color:#6b5528;font-size:24px;cursor:pointer';
     close.addEventListener('click', () => banner.remove());
 
     if (isExtensionUnavailable) {
-      title.textContent = 'BJCA 插件需要重新加载';
-      message.textContent = '浏览器扩展上下文已失效或未响应。请在 chrome://extensions 中重新加载 BJCA 插件，然后刷新交易页面。';
+      title.textContent = 'UKey 插件需要重新加载';
+      message.textContent = '浏览器扩展上下文已失效或未响应。请在 chrome://extensions 中重新加载 UKey 插件，然后刷新交易页面。';
       banner.append(title, message, close);
     } else {
-      title.textContent = 'BJCA 本地服务无法安全连接';
+      title.textContent = 'UKey 本地服务无法安全连接';
       message.textContent = '通常是本地证书尚未被 Chrome 信任，也可能是服务未启动。若证书出现警告，请参照安装指南中的“信任本地证书”步骤设置 SSL 信任，并完全退出重新打开 Chrome。';
 
       const link = document.createElement('a');

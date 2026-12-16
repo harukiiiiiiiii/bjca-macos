@@ -1,5 +1,5 @@
 """
-Smoke tests for the BJCA macOS certificate service.
+Smoke tests for the UKey macOS certificate service.
 
 Run with:
     python3 -m pytest tests/ -v
@@ -16,7 +16,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 def test_config_loads():
     """Verify configuration can be loaded."""
-    from bjca_service.config import ServiceConfig
+    from ukey_bridge.config import ServiceConfig
     config = ServiceConfig()
     assert config.listen_port == 21061
     assert config.listen_host == "127.0.0.1"
@@ -25,25 +25,25 @@ def test_config_loads():
 
 def test_config_defaults():
     """Verify all config defaults are sensible."""
-    from bjca_service.config import ServiceConfig
+    from ukey_bridge.config import ServiceConfig
     config = ServiceConfig()
     assert config.install_online_update is True
-    assert "update.bjca.org.cn" in config.update_server_url_1
+    assert "update.vendor.example" in config.update_server_url_1
     assert len(config.driver_types) > 0
-    assert config.bjca_root == "/Library/BJCA"
+    assert config.ukey_root == "/Library/UKey-Bridge"
 
 
 def test_crypto_sm3_hash():
     """Verify SM3 hash works (or falls back to SHA-256)."""
-    from bjca_service.crypto_ops import SM3Hash
-    data = b"Hello BJCA!"
+    from ukey_bridge.crypto_ops import SM3Hash
+    data = b"Hello UKey!"
     digest = SM3Hash.hash(data)
     assert len(digest) == 32  # 256-bit output
 
 
 def test_crypto_base64():
     """Verify Base64 encode/decode round-trip."""
-    from bjca_service.crypto_ops import Base64Util
+    from ukey_bridge.crypto_ops import Base64Util
     original = b"Test data for Base64 round-trip verification"
     encoded = Base64Util.encode(original)
     decoded = Base64Util.decode(encoded)
@@ -52,7 +52,7 @@ def test_crypto_base64():
 
 def test_crypto_sm2_keygen():
     """Verify SM2 key pair generation."""
-    from bjca_service.crypto_ops import SM2Engine
+    from ukey_bridge.crypto_ops import SM2Engine
     try:
         kp = SM2Engine.generate_key_pair()
         assert len(kp.public_key) > 0
@@ -67,7 +67,7 @@ def test_crypto_sm2_keygen():
 
 def test_cert_parse():
     """Verify certificate parsing with a self-signed test cert."""
-    from bjca_service.cert_manager import CertificateManager
+    from ukey_bridge.cert_manager import CertificateManager
     from cryptography import x509
     from cryptography.x509.oid import NameOID
     from cryptography.hazmat.primitives import hashes
@@ -104,7 +104,7 @@ def test_cert_parse():
 
 def test_api_handler_method_map():
     """Verify all API methods have handlers."""
-    from bjca_service.api_handlers import APIHandler
+    from ukey_bridge.api_handlers import APIHandler
     handler = APIHandler()
     methods = list(APIHandler._METHOD_MAP.keys())
     assert len(methods) > 20
@@ -116,7 +116,7 @@ def test_api_handler_method_map():
 def test_api_handler_health():
     """Verify the health endpoint."""
     import asyncio
-    from bjca_service.api_handlers import APIHandler
+    from ukey_bridge.api_handlers import APIHandler
 
     async def run():
         handler = APIHandler()
@@ -130,7 +130,7 @@ def test_api_handler_health():
 def test_api_handler_list_devices():
     """Verify device listing endpoint."""
     import asyncio
-    from bjca_service.api_handlers import APIHandler
+    from ukey_bridge.api_handlers import APIHandler
 
     async def run():
         handler = APIHandler()
@@ -146,7 +146,7 @@ def test_list_certificates_initializes_gm3000_before_listing():
     """Certificate listing must initialize a cold GM3000 session."""
     import asyncio
     from types import SimpleNamespace
-    from bjca_service.api_handlers import APIHandler
+    from ukey_bridge.api_handlers import APIHandler
 
     class FakeCert:
         def to_dict(self):
@@ -166,7 +166,7 @@ def test_list_certificates_initializes_gm3000_before_listing():
 def test_jsonrpc_dispatcher():
     """Verify JSON-RPC request dispatching."""
     import asyncio
-    from bjca_service.api_handlers import APIHandler
+    from ukey_bridge.api_handlers import APIHandler
 
     async def run():
         handler = APIHandler()
@@ -199,7 +199,7 @@ def test_jsonrpc_dispatcher():
 def test_sof_sm2_signature_der_encoding():
     """Verify raw GM3000 r||s signatures are DER encoded for CMS."""
     from asn1crypto import core
-    from bjca_service.api_handlers import APIHandler
+    from ukey_bridge.api_handlers import APIHandler
 
     raw = b"\x01" * 32 + b"\x02" * 32
     der = APIHandler._sm2_signature_der(raw)
@@ -217,7 +217,7 @@ def test_sof_sm2_cms_signed_data_structure():
     from cryptography.hazmat.primitives import hashes
     from cryptography.hazmat.primitives.asymmetric import rsa
     from cryptography.hazmat.primitives.serialization import Encoding
-    from bjca_service.api_handlers import APIHandler
+    from ukey_bridge.api_handlers import APIHandler
 
     key = rsa.generate_private_key(65537, 2048)
     name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "CMS Test")])
@@ -252,7 +252,7 @@ def test_sof_sm2_cms_signed_data_structure():
 def test_websocket_log_summary_does_not_include_payload():
     """Verify WebSocket logs never include request/response payload values."""
     import logging
-    from bjca_service import server
+    from ukey_bridge import server
 
     records = []
 
@@ -280,22 +280,28 @@ def test_websocket_log_summary_does_not_include_payload():
 
 def test_origin_allowed():
     """Verify WebSocket Origin allowlist is exact."""
-    from bjca_service.server import _origin_allowed
+    from ukey_bridge import security as _security
+    _security.ALLOWED_ORIGIN_HOSTS = frozenset({
+        "portal-a.example.cn", "www.portal-a.example.cn",
+        "portal-b.example.cn", "www.portal-b.example.cn",
+    })
+    _security.ALLOWED_ORIGIN_SUFFIXES = (".corp.example.cn", ".portal-b.example.cn")
+    from ukey_bridge.server import _origin_allowed
 
-    assert _origin_allowed("https://www.jspec.com.cn")
-    assert _origin_allowed("https://jspec.com.cn")
-    assert _origin_allowed("https://foo.sgcc.com.cn")
-    assert _origin_allowed("https://a.b.sgcc.com.cn")
+    assert _origin_allowed("https://www.portal-a.example.cn")
+    assert _origin_allowed("https://portal-a.example.cn")
+    assert _origin_allowed("https://foo.corp.example.cn")
+    assert _origin_allowed("https://a.b.corp.example.cn")
     assert not _origin_allowed("")
     assert not _origin_allowed("null")
-    assert not _origin_allowed("http://www.jspec.com.cn")
+    assert not _origin_allowed("http://www.portal-a.example.cn")
     assert not _origin_allowed("https://evil.example")
-    assert not _origin_allowed("https://sgcc.com.cn.evil.example")
+    assert not _origin_allowed("https://corp.example.cn.evil.example")
 
 
 def test_websocket_supports_trading_center_protocol():
     """The Jiangsu client requires its WebSocket subprotocol to be echoed."""
-    from bjca_service.server import WEBSOCKET_PROTOCOLS
+    from ukey_bridge.server import WEBSOCKET_PROTOCOLS
 
     assert "cryptokit-kdets-protocol" in WEBSOCKET_PROTOCOLS
 
@@ -303,7 +309,7 @@ def test_websocket_supports_trading_center_protocol():
 def test_sof_login_does_not_cache_plain_pin():
     """Verify successful SOF login stores state, not the plaintext PIN."""
     import asyncio
-    from bjca_service.api_handlers import APIHandler
+    from ukey_bridge.api_handlers import APIHandler
 
     class FakeGM3000:
         def verify_pin(self, pin):
@@ -326,7 +332,7 @@ def test_sof_login_does_not_cache_plain_pin():
 
 def test_gm3000_verify_pin_accepts_skf_success_code():
     """Verify GM3000 VerifyPIN accepts SKF success payloads."""
-    from bjca_service.longmai_gm3000 import GM3000HID
+    from ukey_bridge.longmai_gm3000 import GM3000HID
 
     class FakeGM3000(GM3000HID):
         def __init__(self):
@@ -345,7 +351,7 @@ def test_gm3000_verify_pin_accepts_skf_success_code():
 
 def test_gm3000_verify_pin_reads_head_retry_status():
     """Verify GM3000 VerifyPIN reads 63Cx from response payload head."""
-    from bjca_service.longmai_gm3000 import GM3000HID
+    from ukey_bridge.longmai_gm3000 import GM3000HID
 
     class FakeGM3000(GM3000HID):
         def __init__(self):
@@ -365,7 +371,7 @@ def test_gm3000_verify_pin_reads_head_retry_status():
 def test_gm3000_pin_key_uses_sha1_padded_pin():
     """Verify GM3000 PIN key matches the Linux/RK verified derivation."""
     import hashlib
-    from bjca_service.longmai_gm3000 import GM3000HID
+    from ukey_bridge.longmai_gm3000 import GM3000HID
 
     expected = hashlib.sha1(b"123456" + b"\x00" * 10).digest()[:16]
     assert GM3000HID._lookup_pin_key("123456") == expected
@@ -374,7 +380,7 @@ def test_gm3000_pin_key_uses_sha1_padded_pin():
 def test_sof_sign_requires_session_token():
     """Verify SOF signing requires the login token, not just global login state."""
     import asyncio
-    from bjca_service.api_handlers import APIHandler, _REQUEST_TOKEN
+    from ukey_bridge.api_handlers import APIHandler, _REQUEST_TOKEN
 
     class FakeGM3000:
         def verify_pin(self, pin):
@@ -426,7 +432,7 @@ def test_sof_sign_requires_session_token():
 
 def test_device_presence_snapshot_helper():
     """Verify monitor presence checks do not call full device probing."""
-    from bjca_service.server import _read_device_presence
+    from ukey_bridge.server import _read_device_presence
 
     class FakeDeviceManager:
         def get_presence_info(self):
@@ -445,7 +451,7 @@ def test_device_presence_snapshot_helper():
 
 def test_device_presence_uses_physical_gm3000_state_when_ready():
     """Verify polling does not treat a stale GM3000 session as inserted."""
-    from bjca_service.device_manager import DeviceManager
+    from ukey_bridge.device_manager import DeviceManager
 
     closed = []
 
@@ -482,7 +488,7 @@ def test_device_presence_uses_physical_gm3000_state_when_ready():
 
 def test_smartcard_no_devices():
     """Verify smart card manager handles no-device case gracefully."""
-    from bjca_service.smartcard import SmartCardManager, HAS_PYSCARD
+    from ukey_bridge.smartcard import SmartCardManager, HAS_PYSCARD
 
     if not HAS_PYSCARD:
         print("(Skipping — pyscard not installed)")
@@ -498,7 +504,7 @@ def test_smartcard_no_devices():
 
 def test_pkcs11_bridge_discovery():
     """Verify PKCS#11 module discovery."""
-    from bjca_service.pkcs11_bridge import find_pkcs11_module
+    from ukey_bridge.pkcs11_bridge import find_pkcs11_module
     path = find_pkcs11_module()
     if path:
         print(f"PKCS#11 module found: {path}")
@@ -509,7 +515,7 @@ def test_pkcs11_bridge_discovery():
 
 def test_server_app_creation():
     """Verify the aiohttp application can be created."""
-    from bjca_service.server import create_app
+    from ukey_bridge.server import create_app
 
     try:
         import aiohttp
