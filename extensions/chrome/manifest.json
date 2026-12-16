@@ -8,7 +8,9 @@
     "https://127.0.0.1:21061/*",
     "https://jspec.com.cn/*",
     "https://www.jspec.com.cn/*",
-    "https://*.sgcc.com.cn/*"
+    "https://*.sgcc.com.cn/*",
+    "https://zjpx.com.cn/*",
+    "https://*.zjpx.com.cn/*"
   ],
   "background": {
     "service_worker": "background.js"
@@ -18,7 +20,9 @@
       "matches": [
         "https://jspec.com.cn/*",
         "https://www.jspec.com.cn/*",
-        "https://*.sgcc.com.cn/*"
+        "https://*.sgcc.com.cn/*",
+        "https://zjpx.com.cn/*",
+        "https://*.zjpx.com.cn/*"
       ],
       "js": ["page-bridge.js"],
       "run_at": "document_start",
@@ -29,7 +33,9 @@
       "matches": [
         "https://jspec.com.cn/*",
         "https://www.jspec.com.cn/*",
-        "https://*.sgcc.com.cn/*"
+        "https://*.sgcc.com.cn/*",
+        "https://zjpx.com.cn/*",
+        "https://*.zjpx.com.cn/*"
       ],
       "js": ["inject.js"],
       "run_at": "document_start",

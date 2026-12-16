@@ -1,4 +1,4 @@
-"""Device and container management with native Longmai GM3000 HID support."""
+"""Device and container management with native Longmai GM3000 / Haitai HaiKey HID support."""
 
 import logging
 from dataclasses import dataclass
@@ -17,6 +17,7 @@ from .pkcs11_bridge import (
 )
 from .longmai_gm3000 import GM3000HID
 from .longmai_hid import get_longmai_manager
+from .haitai_hid import HaitaiHID, get_haitai_manager
 
 logger = logging.getLogger(__name__)
 
@@ -59,13 +60,21 @@ class DeviceManager:
         self._gm3000_pin: Optional[str] = None
         self._gm3000_cert: Optional[bytes] = None  # cached signing certificate
 
+        # Active Haitai HaiKey session — created once init_device is called.
+        self._haitai_detect = get_haitai_manager()
+        self._haitai: Optional[HaitaiHID] = None
+        self._haitai_ready: bool = False
+        self._haitai_info: Optional[Any] = None
+        self._haitai_cert: Optional[bytes] = None
+
     # ---- Device Enumeration ----
 
     def get_device_count(self) -> int:
         pcsc_count = self._sc.get_device_count()
         pkcs11_count = self._pkcs11.get_slot_count()
         longmai_count = self._longmai_detect.get_device_count()
-        return max(pcsc_count, pkcs11_count) + longmai_count
+        haitai_count = self._haitai_detect.get_device_count()
+        return max(pcsc_count, pkcs11_count) + longmai_count + haitai_count
 
     def get_presence_info(self) -> Dict[str, Any]:
         """
@@ -83,6 +92,24 @@ class DeviceManager:
             logger.debug("Longmai presence check failed: %s", e)
             longmai_check_ok = False
             longmai_devices = []
+
+        haitai_detect = getattr(self, "_haitai_detect", None)
+        try:
+            haitai_devices = haitai_detect.list_devices() if haitai_detect else []
+        except Exception as e:
+            logger.debug("Haitai presence check failed: %s", e)
+            haitai_devices = []
+        if not haitai_devices and getattr(self, "_haitai_ready", False):
+            logger.info("HaiKey removed; resetting active HID session")
+            self._reset_haitai_session()
+        if haitai_devices:
+            return {
+                "present": True,
+                "name": haitai_devices[0].get("product", "HaiKey"),
+                "transport": "hid",
+                "device_type": "HAITAI_HAIKEY",
+                "serial_number": haitai_devices[0].get("serial_number", ""),
+            }
 
         if longmai_devices:
             dev = longmai_devices[0]
@@ -129,6 +156,17 @@ class DeviceManager:
         self._gm3000_info = None
         self._gm3000_pin = None
         self._gm3000_cert = None
+
+    def _reset_haitai_session(self) -> None:
+        if self._haitai:
+            try:
+                self._haitai.close()
+            except Exception:
+                pass
+        self._haitai = None
+        self._haitai_ready = False
+        self._haitai_info = None
+        self._haitai_cert = None
 
     def list_devices(self) -> List[Dict[str, Any]]:
         devices: List[Dict[str, Any]] = []
@@ -197,6 +235,10 @@ class DeviceManager:
             except Exception as e:
                 logger.debug("GM3000 probe failed: %s", e)
 
+        # Haitai HaiKey (HID, VID 5448) — enumerated without opening it
+        for info in self._haitai_detect.list_devices():
+            devices.insert(0, dict(info, capabilities=["SM2", "cert_export", "sign"]))
+
         return devices
 
     def get_device_info(self, index: int = 0) -> Dict[str, Any]:
@@ -214,8 +256,12 @@ class DeviceManager:
         and opens the signing container ready for sign().
         """
         devices = self.list_devices()
-        if 0 <= index < len(devices) and devices[index].get("device_type") == "LONGMAI_GM3000":
-            return self._init_gm3000(pin)
+        if 0 <= index < len(devices):
+            dtype = devices[index].get("device_type")
+            if dtype == "LONGMAI_GM3000":
+                return self._init_gm3000(pin)
+            if dtype == "HAITAI_HAIKEY_HID":
+                return self._init_haitai(pin)
         try:
             self._sc.connect(index)
             if self._pkcs11.is_available:
@@ -258,22 +304,62 @@ class DeviceManager:
             self._gm3000_ready = False
             return False
 
+    def _init_haitai(self, pin: Optional[str] = None) -> bool:
+        """Open the HaiKey HID session and cache its signing certificate."""
+        try:
+            self._haitai = HaitaiHID()
+            self._haitai.open()
+            self._haitai_info = self._haitai.get_dev_info()
+            self._haitai_cert = self._haitai.export_certificate(sign=True)
+
+            if pin:
+                ok, retries = self._haitai.verify_pin(pin)
+                if not ok:
+                    logger.warning("HaiKey PIN verification failed (retries left: %s)", retries)
+                    self._reset_haitai_session()
+                    return False
+                logger.info("HaiKey PIN verified")
+
+            self._haitai_ready = True
+            return True
+        except Exception as e:
+            logger.error("HaiKey init failed: %s", e)
+            self._reset_haitai_session()
+            return False
+
     def close_device(self) -> None:
         self._reset_gm3000_session()
+        self._reset_haitai_session()
         self._pkcs11.close_session()
         self._sc.disconnect()
 
+    # api_handlers talks to "the active hardware token" through these two
+    # names; both HID drivers expose verify_pin()/ecc_sign().
     @property
-    def gm3000(self) -> Optional[GM3000HID]:
+    def gm3000(self):
+        if self._haitai_ready:
+            return self._haitai
         return self._gm3000 if self._gm3000_ready else None
 
     @property
     def gm3000_cert(self) -> Optional[bytes]:
+        if self._haitai_ready:
+            return self._haitai_cert
         return self._gm3000_cert
+
+    @property
+    def haitai(self) -> Optional[HaitaiHID]:
+        return self._haitai if self._haitai_ready else None
+
+    @property
+    def haitai_cert(self) -> Optional[bytes]:
+        return self._haitai_cert
 
     # ---- Container Operations ----
 
     def get_container_count(self, device_index: int = 0) -> int:
+        if self._haitai_ready:
+            return 1  # unitCert00
         if self._gm3000_ready:
             return 2  # personalCert00 + unitCert00
         if not self._sc.is_connected():
@@ -290,6 +376,10 @@ class DeviceManager:
         return 0
 
     def list_containers(self) -> List[ContainerInfo]:
+        if self._haitai_ready:
+            return [ContainerInfo(container_id=0, container_name="unitCert00",
+                                  has_certificate=True, has_key_pair=True,
+                                  key_algorithm="SM2")]
         if self._gm3000_ready:
             return [
                 ContainerInfo(container_id=0, container_name="personalCert00",

@@ -30,6 +30,9 @@ class TestSecurityHelpers(unittest.TestCase):
         self.assertTrue(origin_allowed("https://www.jspec.com.cn"))
         self.assertTrue(origin_allowed("https://ebp.sgcc.com.cn"))
         self.assertTrue(origin_allowed("https://sub.portal.sgcc.com.cn"))
+        self.assertTrue(origin_allowed("https://zjpx.com.cn"))
+        self.assertTrue(origin_allowed("https://www.zjpx.com.cn"))
+        self.assertTrue(origin_allowed("https://sub.zjpx.com.cn"))
 
         # server._origin_allowed alias
         self.assertTrue(_origin_allowed("https://jspec.com.cn"))
@@ -43,6 +46,10 @@ class TestSecurityHelpers(unittest.TestCase):
         self.assertFalse(origin_allowed("https://evil-jspec.com.cn"))
         self.assertFalse(origin_allowed("https://jspec.com.cn.evil.com"))
         self.assertFalse(origin_allowed("https://sgcc.com.cn"))  # suffix requires leading dot .sgcc.com.cn
+        self.assertFalse(origin_allowed("https://evil-zjpx.com.cn"))
+        self.assertFalse(origin_allowed("https://zjpx.com.cn.evil.com"))
+        self.assertFalse(origin_allowed("http://zjpx.com.cn"))
+        self.assertFalse(origin_allowed("https://zjpx.com.cn:8443"))
         self.assertFalse(origin_allowed("https://evil-sgcc.com.cn"))
         self.assertFalse(origin_allowed("https://user:pass@jspec.com.cn"))
         self.assertFalse(origin_allowed("https://jspec.com.cn:8443"))

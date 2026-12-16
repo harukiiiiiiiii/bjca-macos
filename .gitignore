@@ -21,3 +21,6 @@ config/server.crt
 
 # Vendor or proprietary binary drops
 *.dylib
+
+# Local agent task state
+.pi/
