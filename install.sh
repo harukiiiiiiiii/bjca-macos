@@ -61,7 +61,7 @@ echo -e "${GREEN}  OK${NC}"
 echo ""
 echo -e "${YELLOW}[2/7]${NC} Creating installation directories..."
 
-mkdir -p "$INSTALL_DIR"/{bin,lib,data,log,BJCAlog,BJCAROOT/pawdconf,BJCAROOT/pawdocs}
+mkdir -p "$INSTALL_DIR"/{bin,lib,data,log,VendorLog,VendorRoot/pawdconf,VendorRoot/pawdocs}
 echo "  Install directory: $INSTALL_DIR"
 
 # -------------------------------------------------------------------
@@ -114,9 +114,9 @@ cat > "$INSTALL_DIR/bin/ukey-bridge-service" << 'WRAPPER'
 INSTALL_DIR="/Library/UKey-Bridge"
 cd "$INSTALL_DIR"
 exec python3 -m ukey_bridge.server \
-    --host "${BJCA_HOST:-127.0.0.1}" \
-    --port "${BJCA_PORT:-21061}" \
-    --config "${BJCA_CONFIG:-$INSTALL_DIR/client_setup.ini}" \
+    --host "${UKEY_HOST:-127.0.0.1}" \
+    --port "${UKEY_PORT:-21061}" \
+    --config "${UKEY_CONFIG:-$INSTALL_DIR/client_setup.ini}" \
     "$@"
 WRAPPER
 chmod +x "$INSTALL_DIR/bin/ukey-bridge-service"
@@ -162,11 +162,11 @@ cat > "$PLIST_PATH" << PLIST
 
     <key>EnvironmentVariables</key>
     <dict>
-        <key>BJCA_ROOT</key>
+        <key>UKEY_ROOT</key>
         <string>${INSTALL_DIR}</string>
-        <key>BJCA_HOST</key>
+        <key>UKEY_HOST</key>
         <string>127.0.0.1</string>
-        <key>BJCA_PORT</key>
+        <key>UKEY_PORT</key>
         <string>21061</string>
     </dict>
 </dict>

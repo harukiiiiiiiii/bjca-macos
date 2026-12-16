@@ -170,7 +170,7 @@ async function sendBgMessage(listener, msg) {
 
     assert.strictEqual(elementsById.has('ukey-health-warning'), false, 'Banner should not be created if healthy');
     assert.strictEqual(window.ActiveXObject, undefined, 'ActiveXObject should not be added/modified');
-    assert.strictEqual(window.BJCAService, undefined, 'BJCAService should not be added');
+    assert.strictEqual(window.UKeyService, undefined, 'UKeyService should not be added');
     assert.strictEqual(window.WebSocket.name, 'NativeWS', 'WebSocket should remain unchanged');
     assert.strictEqual(window.navigator.plugins.length, 1, 'navigator.plugins should remain untouched');
   }

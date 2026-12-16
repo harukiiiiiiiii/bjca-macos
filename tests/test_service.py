@@ -280,17 +280,23 @@ def test_websocket_log_summary_does_not_include_payload():
 
 def test_origin_allowed():
     """Verify WebSocket Origin allowlist is exact."""
+    from ukey_bridge import security as _security
+    _security.ALLOWED_ORIGIN_HOSTS = frozenset({
+        "portal-a.example.cn", "www.portal-a.example.cn",
+        "portal-b.example.cn", "www.portal-b.example.cn",
+    })
+    _security.ALLOWED_ORIGIN_SUFFIXES = (".corp.example.cn", ".portal-b.example.cn")
     from ukey_bridge.server import _origin_allowed
 
-    assert _origin_allowed("https://www.jspec.com.cn")
-    assert _origin_allowed("https://jspec.com.cn")
-    assert _origin_allowed("https://foo.sgcc.com.cn")
-    assert _origin_allowed("https://a.b.sgcc.com.cn")
+    assert _origin_allowed("https://www.portal-a.example.cn")
+    assert _origin_allowed("https://portal-a.example.cn")
+    assert _origin_allowed("https://foo.corp.example.cn")
+    assert _origin_allowed("https://a.b.corp.example.cn")
     assert not _origin_allowed("")
     assert not _origin_allowed("null")
-    assert not _origin_allowed("http://www.jspec.com.cn")
+    assert not _origin_allowed("http://www.portal-a.example.cn")
     assert not _origin_allowed("https://evil.example")
-    assert not _origin_allowed("https://sgcc.com.cn.evil.example")
+    assert not _origin_allowed("https://corp.example.cn.evil.example")
 
 
 def test_websocket_supports_trading_center_protocol():

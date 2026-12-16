@@ -6,11 +6,11 @@
   "permissions": [],
   "host_permissions": [
     "https://127.0.0.1:21061/*",
-    "https://jspec.com.cn/*",
-    "https://www.jspec.com.cn/*",
-    "https://*.sgcc.com.cn/*",
-    "https://zjpx.com.cn/*",
-    "https://*.zjpx.com.cn/*"
+    "https://portal-a.example.cn/*",
+    "https://www.portal-a.example.cn/*",
+    "https://*.corp.example.cn/*",
+    "https://portal-b.example.cn/*",
+    "https://*.portal-b.example.cn/*"
   ],
   "background": {
     "service_worker": "background.js"
@@ -18,26 +18,30 @@
   "content_scripts": [
     {
       "matches": [
-        "https://jspec.com.cn/*",
-        "https://www.jspec.com.cn/*",
-        "https://*.sgcc.com.cn/*",
-        "https://zjpx.com.cn/*",
-        "https://*.zjpx.com.cn/*"
+        "https://portal-a.example.cn/*",
+        "https://www.portal-a.example.cn/*",
+        "https://*.corp.example.cn/*",
+        "https://portal-b.example.cn/*",
+        "https://*.portal-b.example.cn/*"
       ],
-      "js": ["page-bridge.js"],
+      "js": [
+        "page-bridge.js"
+      ],
       "run_at": "document_start",
       "all_frames": true,
       "world": "MAIN"
     },
     {
       "matches": [
-        "https://jspec.com.cn/*",
-        "https://www.jspec.com.cn/*",
-        "https://*.sgcc.com.cn/*",
-        "https://zjpx.com.cn/*",
-        "https://*.zjpx.com.cn/*"
+        "https://portal-a.example.cn/*",
+        "https://www.portal-a.example.cn/*",
+        "https://*.corp.example.cn/*",
+        "https://portal-b.example.cn/*",
+        "https://*.portal-b.example.cn/*"
       ],
-      "js": ["inject.js"],
+      "js": [
+        "inject.js"
+      ],
       "run_at": "document_start",
       "all_frames": true
     }

@@ -20,6 +20,13 @@ from asn1crypto import cms
 
 from ukey_bridge.api_handlers import APIHandler, _REQUEST_TOKEN, _REQUEST_CONNECTION
 from ukey_bridge.config import ServiceConfig, get_config, set_config
+from ukey_bridge import security as _security
+_security.ALLOWED_ORIGIN_HOSTS = frozenset({
+    "portal-a.example.cn", "www.portal-a.example.cn",
+    "portal-b.example.cn", "www.portal-b.example.cn",
+})
+_security.ALLOWED_ORIGIN_SUFFIXES = (".corp.example.cn", ".portal-b.example.cn")
+
 from ukey_bridge.server import create_app
 
 
@@ -134,7 +141,7 @@ class TestSOFSessionsAndIsolation(AioHTTPTestCase):
         - Old token after disconnect invalid
         - Own WS IsLogin works without token; requires own returned token on HTTP
         """
-        headers = {"Origin": "https://jspec.com.cn"}
+        headers = {"Origin": "https://portal-a.example.cn"}
         ws_a = await self.client.ws_connect("/xtxapp", protocols=("cryptokit-kdets-protocol",), headers=headers)
         ws_b = await self.client.ws_connect("/xtxapp", protocols=("cryptokit-kdets-protocol",), headers=headers)
 
@@ -500,7 +507,7 @@ class TestSOFSessionsAndIsolation(AioHTTPTestCase):
 
     async def test_websocket_malformed_json_and_error_recovery(self):
         """Collapse duplicate WS JSONDecodeError branch, -32700 response, socket continues."""
-        headers = {"Origin": "https://jspec.com.cn"}
+        headers = {"Origin": "https://portal-a.example.cn"}
         ws = await self.client.ws_connect("/xtxapp", protocols=("cryptokit-kdets-protocol",), headers=headers)
         try:
             # 1. Send malformed JSON

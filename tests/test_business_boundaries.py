@@ -2,7 +2,7 @@
 Regression tests for HTTP and file boundaries.
 
 Tests:
-  - Allowed origin validation (strict HTTPS jspec/sgcc, extension HTTP, rejection of evil/null/malformed)
+  - Allowed origin validation (strict HTTPS allowlisted origins, extension HTTP, rejection of evil/null/malformed)
   - Preflight and actual response CORS headers
   - Safe public-file resolution (/data/{filename}) with symlink escape, percent encoding, traversal prevention
   - Strict JSON-RPC HTTP boundary (/api, /api/{method}) MIME, JSON format, method, params checks
@@ -19,6 +19,13 @@ from unittest.mock import patch, MagicMock
 from aiohttp.test_utils import AioHTTPTestCase
 
 from ukey_bridge.config import ServiceConfig, get_config, set_config
+from ukey_bridge import security as _security
+_security.ALLOWED_ORIGIN_HOSTS = frozenset({
+    "portal-a.example.cn", "www.portal-a.example.cn",
+    "portal-b.example.cn", "www.portal-b.example.cn",
+})
+_security.ALLOWED_ORIGIN_SUFFIXES = (".corp.example.cn", ".portal-b.example.cn")
+
 from ukey_bridge.security import origin_allowed, resolve_public_file, PublicFileError
 from ukey_bridge.server import create_app, _origin_allowed
 
@@ -26,38 +33,38 @@ from ukey_bridge.server import create_app, _origin_allowed
 class TestSecurityHelpers(unittest.TestCase):
     def test_origin_allowed_strict_https(self):
         # Valid HTTPS domains
-        self.assertTrue(origin_allowed("https://jspec.com.cn"))
-        self.assertTrue(origin_allowed("https://www.jspec.com.cn"))
-        self.assertTrue(origin_allowed("https://ebp.sgcc.com.cn"))
-        self.assertTrue(origin_allowed("https://sub.portal.sgcc.com.cn"))
-        self.assertTrue(origin_allowed("https://zjpx.com.cn"))
-        self.assertTrue(origin_allowed("https://www.zjpx.com.cn"))
-        self.assertTrue(origin_allowed("https://sub.zjpx.com.cn"))
+        self.assertTrue(origin_allowed("https://portal-a.example.cn"))
+        self.assertTrue(origin_allowed("https://www.portal-a.example.cn"))
+        self.assertTrue(origin_allowed("https://ebp.corp.example.cn"))
+        self.assertTrue(origin_allowed("https://sub.portal.corp.example.cn"))
+        self.assertTrue(origin_allowed("https://portal-b.example.cn"))
+        self.assertTrue(origin_allowed("https://www.portal-b.example.cn"))
+        self.assertTrue(origin_allowed("https://sub.portal-b.example.cn"))
 
         # server._origin_allowed alias
-        self.assertTrue(_origin_allowed("https://jspec.com.cn"))
-        self.assertTrue(_origin_allowed("https://ebp.sgcc.com.cn"))
+        self.assertTrue(_origin_allowed("https://portal-a.example.cn"))
+        self.assertTrue(_origin_allowed("https://ebp.corp.example.cn"))
         self.assertFalse(_origin_allowed("chrome-extension://" + "a" * 32))
 
         # Rejections
         self.assertFalse(origin_allowed(""))
         self.assertFalse(origin_allowed("null"))
-        self.assertFalse(origin_allowed("http://jspec.com.cn"))
-        self.assertFalse(origin_allowed("https://evil-jspec.com.cn"))
-        self.assertFalse(origin_allowed("https://jspec.com.cn.evil.com"))
-        self.assertFalse(origin_allowed("https://sgcc.com.cn"))  # suffix requires leading dot .sgcc.com.cn
-        self.assertFalse(origin_allowed("https://evil-zjpx.com.cn"))
-        self.assertFalse(origin_allowed("https://zjpx.com.cn.evil.com"))
-        self.assertFalse(origin_allowed("http://zjpx.com.cn"))
-        self.assertFalse(origin_allowed("https://zjpx.com.cn:8443"))
-        self.assertFalse(origin_allowed("https://evil-sgcc.com.cn"))
-        self.assertFalse(origin_allowed("https://user:pass@jspec.com.cn"))
-        self.assertFalse(origin_allowed("https://jspec.com.cn:8443"))
-        self.assertFalse(origin_allowed("https://jspec.com.cn/"))
-        self.assertFalse(origin_allowed("https://jspec.com.cn/path"))
-        self.assertFalse(origin_allowed("https://jspec.com.cn?query=1"))
-        self.assertFalse(origin_allowed("https://jspec.com.cn#frag"))
-        self.assertFalse(origin_allowed(" https://jspec.com.cn "))
+        self.assertFalse(origin_allowed("http://portal-a.example.cn"))
+        self.assertFalse(origin_allowed("https://evil-portal-a.example.cn"))
+        self.assertFalse(origin_allowed("https://portal-a.example.cn.evil.com"))
+        self.assertFalse(origin_allowed("https://corp.example.cn"))  # suffix requires leading dot .corp.example.cn
+        self.assertFalse(origin_allowed("https://evil-portal-b.example.cn"))
+        self.assertFalse(origin_allowed("https://portal-b.example.cn.evil.com"))
+        self.assertFalse(origin_allowed("http://portal-b.example.cn"))
+        self.assertFalse(origin_allowed("https://portal-b.example.cn:8443"))
+        self.assertFalse(origin_allowed("https://evil-corp.example.cn"))
+        self.assertFalse(origin_allowed("https://user:pass@portal-a.example.cn"))
+        self.assertFalse(origin_allowed("https://portal-a.example.cn:8443"))
+        self.assertFalse(origin_allowed("https://portal-a.example.cn/"))
+        self.assertFalse(origin_allowed("https://portal-a.example.cn/path"))
+        self.assertFalse(origin_allowed("https://portal-a.example.cn?query=1"))
+        self.assertFalse(origin_allowed("https://portal-a.example.cn#frag"))
+        self.assertFalse(origin_allowed(" https://portal-a.example.cn "))
 
     def test_origin_allowed_extension(self):
         valid_ext = "chrome-extension://" + "abcdefghijklmnop" * 2
@@ -221,9 +228,9 @@ class TestHttpBoundaries(AioHTTPTestCase):
 
     async def test_cors_preflight_and_actual_headers(self):
         trusted_origins = [
-            "https://jspec.com.cn",
-            "https://www.jspec.com.cn",
-            "https://ebp.sgcc.com.cn",
+            "https://portal-a.example.cn",
+            "https://www.portal-a.example.cn",
+            "https://ebp.corp.example.cn",
             "chrome-extension://" + "a" * 32,
         ]
         for orig in trusted_origins:
@@ -340,7 +347,7 @@ class TestHttpBoundaries(AioHTTPTestCase):
             await self.client.ws_connect("/xtxapp", headers={"Origin": ext_origin})
 
         # Allowlisted HTTPS WS connects
-        ws = await self.client.ws_connect("/xtxapp", headers={"Origin": "https://jspec.com.cn"})
+        ws = await self.client.ws_connect("/xtxapp", headers={"Origin": "https://portal-a.example.cn"})
         await ws.close()
 
 

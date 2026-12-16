@@ -26,7 +26,7 @@ function setupEnvironment() {
   const window = {
     WebSocket: FakeWebSocket,
     URL: global.URL,
-    location: { href: 'https://www.jspec.com.cn/' }
+    location: { href: 'https://www.portal-a.example.cn/' }
   };
 
   return { window, FakeWebSocket, calls };

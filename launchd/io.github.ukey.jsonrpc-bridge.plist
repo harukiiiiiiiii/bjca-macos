@@ -34,11 +34,11 @@
 
     <key>EnvironmentVariables</key>
     <dict>
-        <key>BJCA_ROOT</key>
+        <key>UKEY_ROOT</key>
         <string>/Library/UKey-Bridge</string>
-        <key>BJCA_HOST</key>
+        <key>UKEY_HOST</key>
         <string>127.0.0.1</string>
-        <key>BJCA_PORT</key>
+        <key>UKEY_PORT</key>
         <string>21061</string>
         <key>PATH</key>
         <string>/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin</string>

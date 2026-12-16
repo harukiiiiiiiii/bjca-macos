@@ -421,7 +421,7 @@ def create_app(config: Optional[ServiceConfig] = None) -> web.Application:
     # CORS setup — allow local browser access.
     # Note: origin_validation_middleware strictly validates explicit Origin headers
     # before CORS / route handlers run, so wildcard here satisfies preflight / actual
-    # CORS headers for any allowlisted Origin (including *.sgcc.com.cn and extension origins).
+    # CORS headers for any allowlisted Origin (including *allowlisted origin suffixes and extension origins).
     cors = aiohttp_cors.setup(app, defaults={
         "*": aiohttp_cors.ResourceOptions(
             allow_credentials=True,

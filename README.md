@@ -148,7 +148,7 @@ block   = SM4-ECB-Encrypt(SM4 key, plain)[:16]
 ## 安全与会话说明
 
 - **公开文件访问**：`/data/{filename}` 仅允许访问配置中显式注册的公开文件；禁止任意路径遍历及目录逃逸。
-- **Origin 访问控制**：仅允许受信任的 HTTPS Origin（即 `jspec.com.cn`、`www.jspec.com.cn`、`zjpx.com.cn`、`www.zjpx.com.cn` 以及 `*.sgcc.com.cn`、`*.zjpx.com.cn`）及本地 Chrome 扩展（HTTP 接口）；无 Origin 的本地 CLI/原生程序同样允许访问，未授权来源将被严格阻断。
+- **Origin 访问控制**：仅允许 `ukey_bridge/security.py` 中 `ALLOWED_ORIGIN_HOSTS` / `ALLOWED_ORIGIN_SUFFIXES` 列出的 HTTPS Origin 及本地 Chrome 扩展（HTTP 接口）；无 Origin 的本地 CLI/原生程序同样允许访问，未授权来源将被严格阻断。部署者需自行添加目标平台域名。
 - **新增平台域名**：接入新交易平台时，若日志出现 `Rejected HTTP origin`，在 `ukey_bridge/security.py` 的 `ALLOWED_ORIGIN_HOSTS` / `ALLOWED_ORIGIN_SUFFIXES` 中补上该域名即可（注意重新安装 pkg 会覆盖，请以仓库版本为准）。
 - **无安装 Token 限制**：本地服务不要求安装授权 Token；此兼容性修复不对无 Origin 的本地程序进行身份认证，也不新增安装授权 Token 要求。
 - **WebSocket 会话绑定**：WebSocket Token 与具体连接 Socket 绑定；Socket 重连、断开或会话超时（30分钟）后旧 Token 立即失效，必须重新认证登录。
