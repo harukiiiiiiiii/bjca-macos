@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "BJCA Certificate Bridge (macOS)",
+  "name": "UKey JSON-RPC Bridge (macOS)",
   "version": "2.1.2",
-  "description": "Native macOS WebSocket bridge for BJCA USB Key operations.",
+  "description": "Native macOS WebSocket bridge for UKey operations.",
   "permissions": [],
   "host_permissions": [
     "https://127.0.0.1:21061/*",

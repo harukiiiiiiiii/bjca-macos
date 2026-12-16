@@ -8,7 +8,7 @@ API="$BASE/api"
 say() { printf '\n=== %s\n' "$1"; }
 
 say "1. 桥服务健康"
-curl -sk --max-time 5 "$BASE/health" || echo "!! 服务未响应（检查 launchctl list | grep bjca）"
+curl -sk --max-time 5 "$BASE/health" || echo "!! 服务未响应（检查 launchctl list | grep ukey-bridge）"
 echo
 
 say "2. 设备列表"

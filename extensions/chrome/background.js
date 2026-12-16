@@ -1,7 +1,7 @@
 /**
- * BJCA Certificate Bridge — Background Service Worker
+ * UKey JSON-RPC Bridge — Background Service Worker
  *
- * Checks BJCA local service health on 127.0.0.1:21061 for content scripts.
+ * Checks UKey local service health on 127.0.0.1:21061 for content scripts.
  */
 
 const HEALTH_URL = 'https://127.0.0.1:21061/health';
@@ -29,4 +29,4 @@ async function handleCheckHealth() {
   }
 }
 
-console.log('[BJCA Bridge] Background service worker started');
+console.log('[UKey Bridge] Background service worker started');

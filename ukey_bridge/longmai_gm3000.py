@@ -269,7 +269,7 @@ class GM3000HID:
         data, sw = self.transceive(bytes([0x80, 0x22, 0x00, 0x00, 0x00, 0x00, 0x00]))
         return self._split_names(data)
 
-    def open_application(self, name: str = "BJCA-Application") -> int:
+    def open_application(self, name: str = "UKey-Application") -> int:
         """SKF_OpenApplication — APDU 80 26 00 00 00 00 <nlen> <name> 00 0A."""
         nb = name.encode("ascii")
         apdu = bytes([0x80, 0x26, 0x00, 0x00, 0x00, 0x00, len(nb)]) + nb + bytes([0x00, 0x0A])

@@ -168,7 +168,7 @@ async function sendBgMessage(listener, msg) {
       console
     });
 
-    assert.strictEqual(elementsById.has('bjca-health-warning'), false, 'Banner should not be created if healthy');
+    assert.strictEqual(elementsById.has('ukey-health-warning'), false, 'Banner should not be created if healthy');
     assert.strictEqual(window.ActiveXObject, undefined, 'ActiveXObject should not be added/modified');
     assert.strictEqual(window.BJCAService, undefined, 'BJCAService should not be added');
     assert.strictEqual(window.WebSocket.name, 'NativeWS', 'WebSocket should remain unchanged');
@@ -204,22 +204,22 @@ async function sendBgMessage(listener, msg) {
       console
     });
 
-    const banner = elementsById.get('bjca-health-warning');
+    const banner = elementsById.get('ukey-health-warning');
     assert.ok(banner, 'Health warning banner should be displayed');
     assert.strictEqual(banner.getAttribute('role'), 'alert');
     assert.strictEqual(doc.documentElement.children.includes(banner), true);
 
     const [title, message, link, close] = banner.children;
-    assert.strictEqual(title.textContent, 'BJCA 本地服务无法安全连接');
+    assert.strictEqual(title.textContent, 'UKey 本地服务无法安全连接');
     assert.ok(message.textContent.includes('通常是本地证书尚未被 Chrome 信任'));
     assert.strictEqual(link.href, 'https://127.0.0.1:21061/health');
     assert.strictEqual(link.target, '_blank');
     assert.strictEqual(link.textContent, '打开本地检查页');
-    assert.strictEqual(close.getAttribute('aria-label'), '关闭 BJCA 提示');
+    assert.strictEqual(close.getAttribute('aria-label'), '关闭 UKey 提示');
 
     // Close button dismisses banner
     close.listeners['click']();
-    assert.strictEqual(elementsById.has('bjca-health-warning'), false);
+    assert.strictEqual(elementsById.has('ukey-health-warning'), false);
     assert.strictEqual(banner.removed, true);
   }
 
@@ -242,10 +242,10 @@ async function sendBgMessage(listener, msg) {
     };
 
     vm.runInNewContext(injectSource, { window, document: doc, chrome, console });
-    const banner = elementsById.get('bjca-health-warning');
+    const banner = elementsById.get('ukey-health-warning');
     assert.ok(banner, 'Health warning banner should be displayed on lastError');
     const [title, message, close] = banner.children;
-    assert.strictEqual(title.textContent, 'BJCA 插件需要重新加载');
+    assert.strictEqual(title.textContent, 'UKey 插件需要重新加载');
     assert.ok(message.textContent.includes('chrome://extensions'));
     assert.ok(message.textContent.includes('刷新交易页面'));
     assert.strictEqual(message.textContent.includes('继续访问'), false);
@@ -272,10 +272,10 @@ async function sendBgMessage(listener, msg) {
     };
 
     vm.runInNewContext(injectSource, { window, document: doc, chrome, console });
-    const banner = elementsById.get('bjca-health-warning');
+    const banner = elementsById.get('ukey-health-warning');
     assert.ok(banner, 'Health warning banner should be displayed on sync throw');
     const [title, message] = banner.children;
-    assert.strictEqual(title.textContent, 'BJCA 插件需要重新加载');
+    assert.strictEqual(title.textContent, 'UKey 插件需要重新加载');
     assert.ok(message.textContent.includes('chrome://extensions'));
     assert.ok(!message.textContent.includes('继续访问'));
   }
@@ -290,10 +290,10 @@ async function sendBgMessage(listener, msg) {
     window.top = window;
 
     vm.runInNewContext(injectSource, { window, document: doc, console });
-    const banner = elementsById.get('bjca-health-warning');
+    const banner = elementsById.get('ukey-health-warning');
     assert.ok(banner, 'Health warning banner should be displayed if runtime missing in top frame');
     const [title, message] = banner.children;
-    assert.strictEqual(title.textContent, 'BJCA 插件需要重新加载');
+    assert.strictEqual(title.textContent, 'UKey 插件需要重新加载');
     assert.ok(message.textContent.includes('chrome://extensions'));
   }
 
@@ -341,7 +341,7 @@ async function sendBgMessage(listener, msg) {
 
     vm.runInNewContext(injectSource, { window, document: doc, chrome, console });
     assert.strictEqual(sendCalled, false, 'Subframe should not send checkHealth message');
-    assert.strictEqual(elementsById.has('bjca-health-warning'), false);
+    assert.strictEqual(elementsById.has('ukey-health-warning'), false);
   }
 
   console.log('chrome health prompt: ok');

@@ -10,7 +10,7 @@ PKCS#11 libraries for common USB Keys on macOS:
   - Feitian ePass:  libeTPKCS11.dylib
   - WatchData:      libwdpkcs11.dylib
   - OpenSC (generic): /usr/local/lib/opensc-pkcs11.so
-  - BJCA bundle:    /Library/BJCA/lib/libbjcapkcs11.dylib
+  - UKey bundle:    /Library/UKey-Bridge/lib/libvendorpkcs11.dylib
 """
 
 import ctypes
@@ -55,9 +55,9 @@ except ImportError:
 # ---------------------------------------------------------------------------
 
 KNOWN_PKCS11_MODULES = [
-    # BJCA bundled
-    "/Library/BJCA/lib/libbjcapkcs11.dylib",
-    "/Library/BJCA/lib/libeTPKCS11.dylib",
+    # UKey bundled
+    "/Library/UKey-Bridge/lib/libvendorpkcs11.dylib",
+    "/Library/UKey-Bridge/lib/libeTPKCS11.dylib",
     # Feitian ePass
     "/usr/local/lib/libeTPKCS11.dylib",
     "/opt/homebrew/lib/libeTPKCS11.dylib",

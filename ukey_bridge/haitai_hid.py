@@ -2,7 +2,7 @@
 Haitai HaiKey native HID driver for macOS.
 
 Implements the 65-byte HID frame protocol and ISO7816 APDU layer of the
-Haitai HaiKey USB token (VID 0x5448, PID 0x0003), allowing bjca_service to
+Haitai HaiKey USB token (VID 0x5448, PID 0x0003), allowing ukey_bridge to
 list devices, verify PIN, read certificates and compute SM2 signatures on
 macOS without the proprietary Windows SKF stack.
 

@@ -4,11 +4,11 @@
 <plist version="1.0">
 <dict>
     <key>Label</key>
-    <string>com.bjca.certservice</string>
+    <string>io.github.ukey.jsonrpc-bridge</string>
 
     <key>ProgramArguments</key>
     <array>
-        <string>/Library/BJCA/bin/bjca-service</string>
+        <string>/Library/UKey-Bridge/bin/ukey-bridge-service</string>
         <string>--host</string>
         <string>127.0.0.1</string>
         <string>--port</string>
@@ -24,18 +24,18 @@
     <true/>
 
     <key>StandardOutPath</key>
-    <string>/Library/BJCA/log/stdout.log</string>
+    <string>/Library/UKey-Bridge/log/stdout.log</string>
 
     <key>StandardErrorPath</key>
-    <string>/Library/BJCA/log/stderr.log</string>
+    <string>/Library/UKey-Bridge/log/stderr.log</string>
 
     <key>WorkingDirectory</key>
-    <string>/Library/BJCA</string>
+    <string>/Library/UKey-Bridge</string>
 
     <key>EnvironmentVariables</key>
     <dict>
         <key>BJCA_ROOT</key>
-        <string>/Library/BJCA</string>
+        <string>/Library/UKey-Bridge</string>
         <key>BJCA_HOST</key>
         <string>127.0.0.1</string>
         <key>BJCA_PORT</key>

@@ -18,9 +18,9 @@ from unittest.mock import patch, MagicMock
 
 from aiohttp.test_utils import AioHTTPTestCase
 
-from bjca_service.config import ServiceConfig, get_config, set_config
-from bjca_service.security import origin_allowed, resolve_public_file, PublicFileError
-from bjca_service.server import create_app, _origin_allowed
+from ukey_bridge.config import ServiceConfig, get_config, set_config
+from ukey_bridge.security import origin_allowed, resolve_public_file, PublicFileError
+from ukey_bridge.server import create_app, _origin_allowed
 
 
 class TestSecurityHelpers(unittest.TestCase):
@@ -172,8 +172,8 @@ class TestHttpBoundaries(AioHTTPTestCase):
         fake_handler._dev.get_presence_info.return_value = {"present": False, "name": "FakeToken"}
         self.fake_handler = fake_handler
 
-        with patch("bjca_service.server.get_handler", return_value=fake_handler), \
-             patch("bjca_service.server._monitor_device_presence", return_value=None):
+        with patch("ukey_bridge.server.get_handler", return_value=fake_handler), \
+             patch("ukey_bridge.server._monitor_device_presence", return_value=None):
             return create_app(self.test_config)
 
     async def test_origin_middleware_rejection(self):

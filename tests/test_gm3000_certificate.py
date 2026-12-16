@@ -9,7 +9,7 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ed25519
 from cryptography.x509.oid import NameOID, ObjectIdentifier
 
-from bjca_service.longmai_gm3000 import GM3000Error, GM3000HID
+from ukey_bridge.longmai_gm3000 import GM3000Error, GM3000HID
 
 
 def reports(payload):

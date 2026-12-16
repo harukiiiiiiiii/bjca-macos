@@ -1,5 +1,5 @@
 """
-Security helpers for BJCA macOS service.
+Security helpers for UKey macOS service.
 
 Handles:
   - Allowed origin checking (HTTPS domain whitelist and Chromium extension ID)

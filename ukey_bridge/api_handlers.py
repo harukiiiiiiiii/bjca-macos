@@ -195,7 +195,7 @@ class APIHandler:
         return {
             "status": "ok",
             "version": "2.1.2",
-            "service": "BJCA Certificate Environment (macOS)",
+            "service": "UKey JSON-RPC Bridge (macOS)",
             "timestamp": __import__("time").strftime(
                 "%Y-%m-%dT%H:%M:%SZ",
                 __import__("time").gmtime(),
@@ -565,7 +565,7 @@ class APIHandler:
         """
         from .crypto_ops import PKCS10Handler, SM2Engine, KeyPair
 
-        subject_cn = params.get("subject_cn", "BJCA User")
+        subject_cn = params.get("subject_cn", "UKey User")
         algorithm = params.get("algorithm", Algorithm.SM2)
 
         if algorithm == Algorithm.SM2:
@@ -653,7 +653,7 @@ class APIHandler:
             "help_address": config.help_address,
             "driver_types": config.driver_types,
             "use_css": config.use_css,
-            "bjca_root": config.bjca_root,
+            "ukey_root": config.ukey_root,
         }
 
     # ------------------------------------------------------------------
@@ -671,11 +671,11 @@ class APIHandler:
                 else Base64Util.encode(data.encode())}
 
     # ------------------------------------------------------------------
-    # SOF Layer (mirrors BJCA SOF_* functions)
+    # SOF Layer (mirrors SOF_* functions)
     # ------------------------------------------------------------------
 
     async def sof_get_user_list(self, params: dict = None) -> dict:
-        """SOF_GetUserList — return certificate list in BJCA xtxasyn format."""
+        """SOF_GetUserList — return certificate list in XTX xtxasyn format."""
         cert_info = self._current_cert_info()
         if cert_info is None or not self._dev.gm3000_cert:
             return {"retVal": "", "userlist": []}
@@ -683,7 +683,7 @@ class APIHandler:
         cert_id = self._cert_id(cert_info)
         cert_b64 = self._cert_b64()
         # xtxasyn.js parses "certName||certID&&&" from retVal. The trailing
-        # slash is accepted by supported pages and mirrors BJCA soft/hard split.
+        # slash is accepted by supported pages and mirrors UKey soft/hard split.
         ret_val = f"{cert_info.subject}||{cert_id}&&&/"
         self._last_cert_id = cert_id
         return {
@@ -911,7 +911,7 @@ class APIHandler:
 
     async def sof_get_version(self, params: dict = None) -> dict:
         """SOF_GetVersion/SOF_GetProductVersion."""
-        return {"retVal": "BJCA-macOS-2.1.2", "retValue": "BJCA-macOS-2.1.2"}
+        return {"retVal": "UKey-Bridge-2.2.0", "retValue": "UKey-Bridge-2.2.0"}
 
     async def sof_get_last_error(self, params: dict = None) -> dict:
         """SOF_GetLastError/SOF_GetLastErrMsg."""
@@ -1124,7 +1124,7 @@ class APIHandler:
             return ""
 
     def _sign_sof_message(self, text: str, detached: bool = False, pin: str = "") -> str:
-        """Create a BJCA-compatible PKCS#7/CMS SignedData value."""
+        """Create a XTX-compatible PKCS#7/CMS SignedData value."""
         if not self._token_valid():
             logger.warning("SOF signing requested before successful login")
             return ""

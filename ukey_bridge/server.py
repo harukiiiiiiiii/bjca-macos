@@ -74,11 +74,11 @@ def setup_logging(config: ServiceConfig) -> None:
     level = getattr(logging, config.log_level.upper(), logging.DEBUG)
 
     if not config.log_path:
-        config.log_path = os.path.join(os.path.expanduser("~"), ".bjca", "log")
+        config.log_path = os.path.join(os.path.expanduser("~"), ".ukey-bridge", "log")
     try:
         os.makedirs(config.log_path, exist_ok=True)
     except PermissionError:
-        config.log_path = os.path.join(os.path.expanduser("~"), ".bjca", "log")
+        config.log_path = os.path.join(os.path.expanduser("~"), ".ukey-bridge", "log")
         os.makedirs(config.log_path, exist_ok=True)
 
     logging.basicConfig(
@@ -87,7 +87,7 @@ def setup_logging(config: ServiceConfig) -> None:
         handlers=[
             logging.StreamHandler(sys.stdout),
             logging.FileHandler(
-                os.path.join(config.log_path, "bjca_service.log")
+                os.path.join(config.log_path, "ukey_bridge.log")
             ),
         ],
     )
@@ -330,7 +330,7 @@ class WebSocketManager:
                             request_data, connection_id=connection_id
                         )
 
-                        # Rewrite to BJCA wire format.
+                        # Rewrite to UKey wire format.
                         # The browser protocol embeds result fields at the top
                         # level (no "result" wrapper), with only call_cmd_id added.
                         wire_response: dict = {"call_cmd_id": call_cmd_id}
@@ -528,7 +528,7 @@ def _device_display_name(device: dict) -> str:
 
 def _ensure_localhost_certificate() -> tuple[str, str]:
     """Return a localhost TLS certificate/key pair, generating one if needed."""
-    runtime_dir = Path(os.path.expanduser("~")) / ".bjca" / "certs"
+    runtime_dir = Path(os.path.expanduser("~")) / ".ukey-bridge" / "certs"
     runtime_dir.mkdir(parents=True, exist_ok=True)
     cert_path = runtime_dir / "server.crt"
     key_path = runtime_dir / "server.key"
@@ -573,11 +573,11 @@ def _ensure_localhost_certificate() -> tuple[str, str]:
 # ---------------------------------------------------------------------------
 
 def main():
-    """Start the BJCA certificate environment service."""
+    """Start the UKey JSON-RPC Bridge service."""
     import argparse
 
     parser = argparse.ArgumentParser(
-        description="BJCA Certificate Environment Service (macOS)"
+        description="UKey JSON-RPC Bridge Service (macOS)"
     )
     parser.add_argument(
         "--host", default="127.0.0.1",
@@ -620,7 +620,7 @@ def main():
 
     # Setup logging
     setup_logging(config)
-    logger.info("Starting BJCA Certificate Environment Service v2.1.2")
+    logger.info("Starting UKey JSON-RPC Bridge Service v2.1.2")
     logger.info(f"  Listening on: {config.listen_host}:{config.listen_port}")
     logger.info(f"  WebSocket: wss://{config.listen_host}:{config.listen_port}/xtxapp")
     logger.info(f"  Health: http://{config.listen_host}:{config.listen_port}/health")

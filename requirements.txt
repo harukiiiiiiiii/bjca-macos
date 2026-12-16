@@ -1,4 +1,4 @@
-# BJCA Certificate Environment - macOS Native Implementation
+# UKey JSON-RPC Bridge - macOS Native Implementation
 # Core dependencies
 
 # Async HTTP + WebSocket server (replaces Apache+mod_ajax+mod_websocket)
